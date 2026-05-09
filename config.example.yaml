@@ -1,0 +1,17 @@
+# VS Code WSL 离线同步工具配置文件
+# 复制为 config.yaml 并填写实际值
+
+# GitHub 仓库（格式: owner/repo）
+github_repo: "owner/vscode-wsl"
+
+# GitHub Personal Access Token（需要 repo 权限）
+# 也可通过 GITHUB_TOKEN 环境变量设置
+github_token: ""
+
+# 同步最近 N 个版本
+sync_count: 5
+
+# 额外同步的固定版本号（用于同步较老的版本）
+# extra_versions:
+#   - "1.116.0"
+#   - "1.100.0"
