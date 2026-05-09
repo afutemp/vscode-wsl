@@ -1,7 +1,10 @@
 #!/bin/bash
 # install-vscode-server.sh
-# 从 GitHub Releases 下载并安装 VS Code Server (CLI + Server)
+# 从 GitHub Releases 下载并安装 VS Code Server
 # 适用于 WSL 离线安装场景
+#
+# WSL 扩展使用旧路径: ~/.vscode-server/bin/{commit}/
+# 不需要 CLI 二进制，只需要 server tarball
 #
 # 用法:
 #   ./install.sh <版本号> [仓库地址]
@@ -44,11 +47,10 @@ if [ -z "$COMMIT" ]; then
 fi
 echo "Commit: $COMMIT"
 
-CLI_PATH="$BASE_DIR/code-${COMMIT}"
-SERVER_DIR="$BASE_DIR/cli/servers/Stable-${COMMIT}/server"
+INSTALL_DIR="$BASE_DIR/bin/$COMMIT"
 
 # Skip if already installed
-if [ -f "$CLI_PATH" ] && [ -f "$SERVER_DIR/bin/code-server" ]; then
+if [ -d "$INSTALL_DIR" ] && [ -f "$INSTALL_DIR/bin/code-server" ]; then
     echo "已安装，跳过: ${VERSION} (${COMMIT:0:12})"
     exit 0
 fi
@@ -58,25 +60,17 @@ echo "正在下载 server..."
 curl -fSL -o "$TMPDIR/vscode-server-linux-x64.tar.gz" \
     "${DL_BASE}/vscode-server-linux-x64.tar.gz"
 
-echo "正在下载 CLI..."
-curl -fSL -o "$TMPDIR/vscode_cli_linux_x64_cli.tar.gz" \
-    "${DL_BASE}/vscode_cli_linux_x64_cli.tar.gz"
+# Install
+mkdir -p "$INSTALL_DIR"
+echo "正在解压到 $INSTALL_DIR ..."
+tar -xzf "$TMPDIR/vscode-server-linux-x64.tar.gz" -C "$INSTALL_DIR" --strip-components 1
 
-# Install CLI
-if [ ! -f "$CLI_PATH" ]; then
-    mkdir -p "$BASE_DIR"
-    tar -xzf "$TMPDIR/vscode_cli_linux_x64_cli.tar.gz" -C "$TMPDIR"
-    cp "$TMPDIR/code" "$CLI_PATH"
-    chmod +x "$CLI_PATH"
-    echo "CLI 已安装: $CLI_PATH"
+# Verify
+if [ -f "$INSTALL_DIR/bin/code-server" ]; then
+    echo "安装成功: $VERSION ($COMMIT)"
+    echo "  路径: $INSTALL_DIR"
+else
+    echo "错误: 安装后未找到 code-server"
+    rm -rf "$INSTALL_DIR"
+    exit 1
 fi
-
-# Install Server
-if [ ! -f "$SERVER_DIR/bin/code-server" ]; then
-    mkdir -p "$SERVER_DIR"
-    echo "正在解压 server..."
-    tar -xzf "$TMPDIR/vscode-server-linux-x64.tar.gz" -C "$SERVER_DIR" --strip-components 1
-    echo "Server 已安装: $SERVER_DIR"
-fi
-
-echo "安装成功: $VERSION ($COMMIT)"

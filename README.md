@@ -4,9 +4,9 @@
 
 ## 背景
 
-VS Code 通过 WSL 远程连接时，会在 WSL 发行版内自动下载并安装 VS Code Server。在无外网的环境中，自动下载会失败。
+VS Code 通过 WSL 连接时，会在 WSL 发行版内自动下载 VS Code Server 到 `~/.vscode-server/bin/{commit}/`。在无外网的环境中，自动下载会失败。
 
-本工具将有网环境下下载的 VS Code Server 包托管到 GitHub Releases，在 WSL 内通过 `install.sh` 一键离线安装。
+WSL 扩展使用旧路径机制，**不需要 CLI 二进制**，只需要 server tarball。
 
 ## 安装
 
@@ -19,10 +19,10 @@ curl -sL https://raw.githubusercontent.com/afutemp/vscode-wsl/main/install.sh | 
 curl -sL https://raw.githubusercontent.com/afutemp/vscode-wsl/main/install.sh | bash -s 1.119.0
 ```
 
-如果 WSL 没有网络，可以先在有网环境下载脚本和包：
+如果 WSL 没有网络，可以先在有网环境下载后传入 WSL：
 
 ```bash
-# 有网环境（Windows 或其他机器）
+# 有网环境
 VERSION="1.119.0"
 
 curl -sL https://raw.githubusercontent.com/afutemp/vscode-wsl/main/install.sh -o install.sh
@@ -30,39 +30,11 @@ curl -L -o commit.txt \
     "https://github.com/afutemp/vscode-wsl/releases/download/${VERSION}/commit.txt"
 curl -L -o vscode-server-linux-x64.tar.gz \
     "https://github.com/afutemp/vscode-wsl/releases/download/${VERSION}/vscode-server-linux-x64.tar.gz"
-curl -L -o vscode_cli_linux_x64_cli.tar.gz \
-    "https://github.com/afutemp/vscode-wsl/releases/download/${VERSION}/vscode_cli_linux_x64_cli.tar.gz"
 
-# 传到 WSL 后手动安装（参见下方）
-```
-
-## 手动安装
-
-```bash
-VERSION="1.119.0"
-
-# 获取 commit hash
-curl -L -o commit.txt \
-    "https://github.com/afutemp/vscode-wsl/releases/download/${VERSION}/commit.txt"
+# 在 WSL 内手动安装
 COMMIT=$(cat commit.txt)
-
-# 下载
-curl -L -o vscode-server-linux-x64.tar.gz \
-    "https://github.com/afutemp/vscode-wsl/releases/download/${VERSION}/vscode-server-linux-x64.tar.gz"
-curl -L -o vscode_cli_linux_x64_cli.tar.gz \
-    "https://github.com/afutemp/vscode-wsl/releases/download/${VERSION}/vscode_cli_linux_x64_cli.tar.gz"
-
-# 安装 CLI
-mkdir -p ~/.vscode-server
-tar -xzf vscode_cli_linux_x64_cli.tar.gz -C /tmp/
-cp /tmp/code ~/.vscode-server/code-${COMMIT}
-chmod +x ~/.vscode-server/code-${COMMIT}
-
-# 安装 Server
-mkdir -p ~/.vscode-server/cli/servers/Stable-${COMMIT}/server
-tar -xzf vscode-server-linux-x64.tar.gz \
-    -C ~/.vscode-server/cli/servers/Stable-${COMMIT}/server/ \
-    --strip-components 1
+mkdir -p ~/.vscode-server/bin/${COMMIT}
+tar -xzf vscode-server-linux-x64.tar.gz -C ~/.vscode-server/bin/${COMMIT} --strip-components 1
 ```
 
 ## 查看可用版本
